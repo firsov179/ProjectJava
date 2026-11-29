@@ -42,7 +42,7 @@ class ExporterTest {
                  "statistics":{"friends":{"total":0,"top_cities":[],"closed_percent":0,"average_friends":null,"sampled":0,"available":0},"groups":null,"posts":null},
                  "searched_users":5000,"checked_users":1,"unavailable_users":0,"warnings":["Недоступно"],"generated_at":"2026-11-29T12:00:00"}
                 """), JsonParser.parseString(Files.readString(json)));
-        assertTrue(json.getFileName().toString().matches("statistics_7_\\d{8}_\\d{9}\\.json"));
+        assertTrue(json.getFileName().toString().matches("statistics_7_\\d{8}_\\d{6}_\\d{3}\\.json"));
         String csvName = json.getFileName().toString().replace("statistics_", "friends_").replace(".json", ".csv");
         assertEquals("ID,FirstName,LastName,City,FriendsCount\r\n", Files.readString(directory.resolve(csvName)));
         try (var files = Files.list(directory)) {
