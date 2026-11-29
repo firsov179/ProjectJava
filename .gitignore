@@ -9,3 +9,5 @@ groups_*.csv
 .idea/
 *.iml
 .DS_Store
+/.vk-config-*
+__pycache__/
