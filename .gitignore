@@ -1,0 +1,11 @@
+/target/
+/config.properties
+/logs/
+/exports/
+*.log
+statistics_*.json
+friends_*.csv
+groups_*.csv
+.idea/
+*.iml
+.DS_Store
