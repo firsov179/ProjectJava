@@ -13,7 +13,9 @@ public record Config(String token, String version, int cityId, String cityName, 
             p.load(reader);
         }
         String token = p.getProperty("vk.api.token", "").trim();
-        if (token.isEmpty()) throw new IllegalArgumentException("Заполните vk.api.token в конфиге");
+        if (token.isEmpty()) {
+            throw new IllegalArgumentException("Заполните vk.api.token в конфиге");
+        }
         return new Config(token, p.getProperty("vk.api.version", "5.199"),
                 number(p, "city.id", "0", 0), p.getProperty("city.name", "Уфа"), number(p, "users.minimum", "5000", 5000),
                 number(p, "request.delay.ms", "350", 350),
@@ -25,7 +27,9 @@ public record Config(String token, String version, int cityId, String cityName, 
     private static int number(Properties p, String key, String fallback, int minimum) {
         try {
             int value = Integer.parseInt(p.getProperty(key, fallback).trim());
-            if (value >= minimum) return value;
+            if (value >= minimum) {
+                return value;
+            }
         } catch (NumberFormatException ignored) {
         }
         throw new IllegalArgumentException(key + " должен быть целым числом не меньше " + minimum);

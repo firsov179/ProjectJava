@@ -39,7 +39,9 @@ public final class Exporter {
         return java.util.Arrays.stream(cells).map(value -> {
             String text = value == null ? "" : value.toString();
             // Не даём Excel принять имя или название группы за формулу.
-            if (value instanceof String && text.matches("^[=+@\\-\\t\\r].*")) text = "'" + text;
+            if (value instanceof String && text.matches("^[=+@\\-\\t\\r].*")) {
+                text = "'" + text;
+            }
             return "\"" + text.replace("\"", "\"\"") + "\"";
         }).collect(Collectors.joining(",")) + "\r\n";
     }

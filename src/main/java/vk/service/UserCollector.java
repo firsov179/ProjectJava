@@ -9,7 +9,9 @@ import java.util.*;
 public class UserCollector {
     private final VkApiClient api;
 
-    public UserCollector(VkApiClient api) { this.api = api; }
+    public UserCollector(VkApiClient api) {
+        this.api = api;
+    }
 
     public List<UserSearchResult> collect(int minimum) throws IOException, InterruptedException {
         var users = new LinkedHashMap<Long, UserSearchResult>();
@@ -32,17 +34,23 @@ public class UserCollector {
             }
             System.out.println("Найдено пользователей: " + users.size());
         }
-        if (users.size() < minimum) throw new IOException("Удалось найти только " + users.size()
-                + " разных пользователей; требуется " + minimum + ". Проверьте город и доступ к поиску.");
+        if (users.size() < minimum) {
+            throw new IOException("Удалось найти только " + users.size()
+                    + " разных пользователей; требуется " + minimum + ". Проверьте город и доступ к поиску.");
+        }
         return List.copyOf(users.values());
     }
 
     private int add(Map<Long, UserSearchResult> users, Map<String, String> filters, int minimum)
             throws IOException, InterruptedException {
         var response = api.searchUsers(filters);
-        if (response.items() == null) throw new IOException("В users.search отсутствует items");
+        if (response.items() == null) {
+            throw new IOException("В users.search отсутствует items");
+        }
         for (var user : response.items()) {
-            if (users.size() >= minimum) break;
+            if (users.size() >= minimum) {
+                break;
+            }
             users.putIfAbsent(user.id(), user);
         }
         return response.count();

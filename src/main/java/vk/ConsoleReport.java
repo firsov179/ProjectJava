@@ -46,5 +46,7 @@ public final class ConsoleReport {
         report.warnings().forEach(w -> System.out.println("Примечание: " + w));
     }
 
-    private static String decimal(Double value) { return value == null ? "нет данных" : "%.1f".formatted(value); }
+    private static String decimal(Double value) {
+        return value == null ? "нет данных" : "%.1f".formatted(value);
+    }
 }

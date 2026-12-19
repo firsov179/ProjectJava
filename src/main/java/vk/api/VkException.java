@@ -8,7 +8,9 @@ public class VkException extends RuntimeException {
         this.code = code;
     }
 
-    public int code() { return code; }
+    public int code() {
+        return code;
+    }
 
     public boolean unavailableProfile() {
         return code == 15 || code == 18 || code == 30;

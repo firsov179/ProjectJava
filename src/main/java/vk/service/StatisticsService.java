@@ -9,7 +9,9 @@ import java.util.*;
 public class StatisticsService {
     private final VkApiClient api;
 
-    public StatisticsService(VkApiClient api) { this.api = api; }
+    public StatisticsService(VkApiClient api) {
+        this.api = api;
+    }
 
     public record Result(Statistics.Report report, List<Friend> friends, List<Group> groups,
                          Map<Long, Integer> friendCounts) {}
@@ -23,7 +25,9 @@ public class StatisticsService {
             try {
                 counts.put(user.id(), api.friendCount(user.id()));
             } catch (VkException e) {
-                if (!e.unavailableProfile()) throw e;
+                if (!e.unavailableProfile()) {
+                    throw e;
+                }
                 unavailable++;
             }
             if ((counts.size() + unavailable) % 100 == 0) {
@@ -34,16 +38,22 @@ public class StatisticsService {
                 .max(Comparator.comparingInt((UserSearchResult u) -> counts.get(u.id()))
                         .thenComparingLong(u -> -u.id()))
                 .orElseThrow(() -> new IOException("Нет открытых пользователей с доступным списком друзей"));
-        if (unavailable > 0) warnings.add("Не удалось сравнить число друзей у " + unavailable + " открытых профилей");
+        if (unavailable > 0) {
+            warnings.add("Не удалось сравнить число друзей у " + unavailable + " открытых профилей");
+        }
         var friends = loadFriends(selected.id());
         var sampleCounts = new HashMap<Long, Integer>();
         for (var friend : friends.stream().limit(50).toList()) {
-            if (friend.isClosed()) continue;
+            if (friend.isClosed()) {
+                continue;
+            }
             try {
                 Integer count = counts.get(friend.id());
                 sampleCounts.put(friend.id(), count == null ? api.friendCount(friend.id()) : count);
             } catch (VkException e) {
-                if (!e.unavailableProfile()) throw e;
+                if (!e.unavailableProfile()) {
+                    throw e;
+                }
             }
         }
         if (sampleCounts.size() < Math.min(50, friends.size())) {
@@ -54,18 +64,26 @@ public class StatisticsService {
         try {
             groups = loadGroups(selected.id());
             groupStats = Statistics.groups(groups);
-            if (groupStats.knownSizes() != groups.size()) warnings.add("Размер части групп недоступен; они исключены из расчёта размеров");
+            if (groupStats.knownSizes() != groups.size()) {
+                warnings.add("Размер части групп недоступен; они исключены из расчёта размеров");
+            }
         } catch (VkException e) {
-            if (!e.unavailableProfile()) throw e;
+            if (!e.unavailableProfile()) {
+                throw e;
+            }
             warnings.add("Список групп недоступен: " + e.getMessage());
         }
         Statistics.PostStats postStats = null;
         try {
             var wall = api.wall(selected.id());
-            if (wall.items() == null) throw new IOException("В wall.get отсутствует items");
+            if (wall.items() == null) {
+                throw new IOException("В wall.get отсутствует items");
+            }
             postStats = Statistics.posts(wall.items().stream().limit(100).toList());
         } catch (VkException e) {
-            if (!e.unavailableProfile()) throw e;
+            if (!e.unavailableProfile()) {
+                throw e;
+            }
             warnings.add("Стена недоступна: " + e.getMessage());
         }
         var report = new Statistics.Report(selected,
@@ -79,11 +97,17 @@ public class StatisticsService {
         int offset = 0;
         while (true) {
             var page = api.friends(id, offset);
-            if (page.items() == null) throw new IOException("В friends.get отсутствует items");
-            if (offset < page.count() && page.items().isEmpty()) throw new IOException("Список друзей оборвался до конца");
+            if (page.items() == null) {
+                throw new IOException("В friends.get отсутствует items");
+            }
+            if (offset < page.count() && page.items().isEmpty()) {
+                throw new IOException("Список друзей оборвался до конца");
+            }
             page.items().forEach(f -> friends.putIfAbsent(f.id(), f));
             offset += page.items().size();
-            if (offset >= page.count()) break;
+            if (offset >= page.count()) {
+                break;
+            }
         }
         return friends.values().stream().sorted(Comparator.comparingLong(Friend::id)).toList();
     }
@@ -93,11 +117,17 @@ public class StatisticsService {
         int offset = 0;
         while (true) {
             var page = api.groups(id, offset);
-            if (page.items() == null) throw new IOException("В groups.get отсутствует items");
-            if (offset < page.count() && page.items().isEmpty()) throw new IOException("Список групп оборвался до конца");
+            if (page.items() == null) {
+                throw new IOException("В groups.get отсутствует items");
+            }
+            if (offset < page.count() && page.items().isEmpty()) {
+                throw new IOException("Список групп оборвался до конца");
+            }
             page.items().forEach(g -> groups.putIfAbsent(g.id(), g));
             offset += page.items().size();
-            if (offset >= page.count()) break;
+            if (offset >= page.count()) {
+                break;
+            }
         }
         return List.copyOf(groups.values());
     }
